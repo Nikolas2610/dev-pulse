@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_TEST_RUNNER || 'ubuntu-latest' }}
     strategy:
       matrix:
         php-version: ['8.3']

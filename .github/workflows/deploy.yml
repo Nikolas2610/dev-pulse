@@ -23,7 +23,7 @@ jobs:
     needs:
       - lint
       - tests
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment: production
 
     steps:
