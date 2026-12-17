@@ -1,0 +1,53 @@
+name: Configure CI runners
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_provider:
+        description: Runner provider for tests and lint
+        required: true
+        type: choice
+        options:
+          - GitHub Hosted
+          - Sengi Basic
+          - Avrea
+      release_provider:
+        description: Runner provider for release jobs
+        required: true
+        type: choice
+        options:
+          - GitHub Hosted
+          - Sengi Basic
+          - Avrea
+
+permissions: {}
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update repository runner variables
+        env:
+          GH_TOKEN: ${{ secrets.CI_CONFIG_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TEST_PROVIDER: ${{ inputs.test_provider }}
+          RELEASE_PROVIDER: ${{ inputs.release_provider }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::CI_CONFIG_TOKEN is required with repository Variables read and write permissions."
+            exit 1
+          fi
+          label_for() {
+            case "$1" in
+              'GitHub Hosted') echo 'ubuntu-latest' ;;
+              'Sengi Basic') echo 'sengi-basic-2-ubuntu-2404' ;;
+              'Avrea') echo 'avrea-ubuntu-latest' ;;
+              *) echo "::error::Unknown runner provider" >&2; return 1 ;;
+            esac
+          }
+          test_label="$(label_for "$TEST_PROVIDER")"
+          release_label="$(label_for "$RELEASE_PROVIDER")"
+          gh variable set CI_TEST_RUNNER --repo "$GH_REPO" --body "$test_label"
+          gh variable set CI_RELEASE_RUNNER --repo "$GH_REPO" --body "$release_label"
