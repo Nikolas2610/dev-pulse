@@ -4,6 +4,7 @@ DevPulse is a Laravel and React application for team standups, schedules, worksp
 
 ## Stack
 
+- PHP 8.3 or 8.4
 - Laravel
 - Inertia
 - React
